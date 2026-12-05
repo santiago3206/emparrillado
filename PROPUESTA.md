@@ -22,7 +22,7 @@ revisar resultados, calendario y datos de su equipo de forma rápida desde el ce
 
 ## 3. Pantallas
 
-![Bocetos de todas las pantallas](docs/bocetos/todas.png)
+![Diseño de todas las pantallas](docs/disenos/todas.png)
 
 | # | Pantalla | Qué muestra |
 |---|----------|-------------|
@@ -32,11 +32,17 @@ revisar resultados, calendario y datos de su equipo de forma rápida desde el ce
 | 4 | **Estadio más cercano** | Pide permiso de ubicación, explica para qué se usa y ordena los estadios NFL por distancia. Botón para abrir cada estadio en el mapa del teléfono. |
 | 5 | **Ajustes** | Equipo favorito, tema claro u oscuro, "mostrar mi equipo primero", borrar datos guardados y "Acerca de". |
 
-Bocetos individuales:
+Estados de carga y sin internet (pantalla de Partidos):
 
-| Partidos | Equipos | Detalle | Estadios | Ajustes |
-|---|---|---|---|---|
-| ![](docs/bocetos/1-partidos.png) | ![](docs/bocetos/2-equipos.png) | ![](docs/bocetos/3-detalle.png) | ![](docs/bocetos/4-estadios.png) | ![](docs/bocetos/5-ajustes.png) |
+| Cargando | Sin internet |
+|---|---|
+| <img src="docs/disenos/6-cargando.png" width="220"> | <img src="docs/disenos/7-sin-internet.png" width="220"> |
+
+Ícono propio de la app:
+
+<img src="docs/icono.png" width="120">
+
+Los bocetos iniciales en blanco y negro (wireframes) están en [`docs/bocetos/`](docs/bocetos/).
 
 ## 4. API pública y dato que se guarda localmente
 
