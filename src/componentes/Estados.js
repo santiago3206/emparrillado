@@ -26,7 +26,35 @@ export function ErrorConexion({ mensaje, onReintentar }) {
   );
 }
 
+// Aviso que aparece cuando no hay internet pero hay datos guardados
+export function AvisoSinConexion({ guardadoEn, onReintentar }) {
+  const d = new Date(guardadoEn);
+  const hora = `${d.getDate()}/${d.getMonth() + 1} ${String(d.getHours()).padStart(2, '0')}:${String(
+    d.getMinutes()
+  ).padStart(2, '0')}`;
+  return (
+    <View style={styles.aviso}>
+      <Text style={styles.avisoTexto}>📡 Sin conexión · mostrando datos guardados ({hora})</Text>
+      <TouchableOpacity onPress={onReintentar}>
+        <Text style={styles.avisoBoton}>Reintentar</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  aviso: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FDECEA',
+    borderRadius: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    marginHorizontal: 16,
+    marginTop: 12,
+  },
+  avisoTexto: { flex: 1, color: COLORES.rojo, fontSize: 13 },
+  avisoBoton: { color: COLORES.azul, fontWeight: 'bold', fontSize: 14, marginLeft: 10 },
   centro: {
     flex: 1,
     alignItems: 'center',

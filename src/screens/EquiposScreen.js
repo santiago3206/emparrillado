@@ -1,4 +1,4 @@
-// Lista de los 32 equipos traídos de la API + buscador (reto extra)
+// Lista de los 32 equipos traídos de la API + buscador + equipo favorito
 import { useEffect, useState, useCallback, useMemo, memo } from 'react';
 import {
   View,
@@ -11,12 +11,18 @@ import {
   StyleSheet,
 } from 'react-native';
 import { obtenerEquipos } from '../api';
-import { Cargando, ErrorConexion } from '../componentes/Estados';
+import { conCache } from '../almacenamiento';
+import { usePreferencias } from '../PreferenciasContext';
+import { Cargando, ErrorConexion, AvisoSinConexion } from '../componentes/Estados';
 import { COLORES, sombra } from '../tema';
 
-const FilaEquipo = memo(function FilaEquipo({ equipo, onPress }) {
+const FilaEquipo = memo(function FilaEquipo({ equipo, esFavorito, onPress, onFavorito }) {
   return (
-    <TouchableOpacity style={styles.fila} onPress={() => onPress(equipo)} activeOpacity={0.7}>
+    <TouchableOpacity
+      style={[styles.fila, esFavorito && styles.filaFavorito]}
+      onPress={() => onPress(equipo)}
+      activeOpacity={0.7}
+    >
       <View style={[styles.logoFondo, { backgroundColor: equipo.color + '18' }]}>
         <Image source={{ uri: equipo.logo }} style={styles.logo} />
       </View>
@@ -26,15 +32,21 @@ const FilaEquipo = memo(function FilaEquipo({ equipo, onPress }) {
           {equipo.abreviatura} · {equipo.ciudad}
         </Text>
       </View>
-      <Text style={styles.flecha}>›</Text>
+      <TouchableOpacity onPress={() => onFavorito(equipo)} hitSlop={12} style={{ padding: 4 }}>
+        <Text style={[styles.estrella, esFavorito && styles.estrellaActiva]}>
+          {esFavorito ? '★' : '☆'}
+        </Text>
+      </TouchableOpacity>
     </TouchableOpacity>
   );
 });
 
 export default function EquiposScreen({ navigation }) {
+  const { favorito, alternarFavorito, miEquipoPrimero } = usePreferencias();
   const [equipos, setEquipos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
+  const [sinConexion, setSinConexion] = useState(null); // fecha de la copia guardada
   const [refrescando, setRefrescando] = useState(false);
   const [busqueda, setBusqueda] = useState('');
 
@@ -43,7 +55,9 @@ export default function EquiposScreen({ navigation }) {
     esRefresco ? setRefrescando(true) : setCargando(true);
     setError(null);
     try {
-      setEquipos(await obtenerEquipos());
+      const r = await conCache('equipos', obtenerEquipos);
+      setEquipos(r.datos);
+      setSinConexion(r.desdeCache ? r.guardadoEn : null);
     } catch (e) {
       setError(e.message);
     } finally {
@@ -58,14 +72,19 @@ export default function EquiposScreen({ navigation }) {
 
   const filtrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
-    if (!q) return equipos;
-    return equipos.filter(
-      (e) =>
-        e.nombre.toLowerCase().includes(q) ||
-        e.abreviatura.toLowerCase().includes(q) ||
-        e.ciudad.toLowerCase().includes(q)
-    );
-  }, [equipos, busqueda]);
+    let lista = !q
+      ? equipos
+      : equipos.filter(
+          (e) =>
+            e.nombre.toLowerCase().includes(q) ||
+            e.abreviatura.toLowerCase().includes(q) ||
+            e.ciudad.toLowerCase().includes(q)
+        );
+    if (miEquipoPrimero && favorito) {
+      lista = [...lista].sort((a, b) => (b.id === favorito.id) - (a.id === favorito.id));
+    }
+    return lista;
+  }, [equipos, busqueda, favorito, miEquipoPrimero]);
 
   const abrir = useCallback(
     (equipo) => navigation.navigate('DetalleEquipo', { id: equipo.id, nombre: equipo.nombre }),
@@ -78,6 +97,7 @@ export default function EquiposScreen({ navigation }) {
 
   return (
     <View style={styles.pantalla}>
+      {sinConexion && <AvisoSinConexion guardadoEn={sinConexion} onReintentar={() => cargar()} />}
       <View style={styles.buscador}>
         <Text style={styles.lupa}>🔍</Text>
         <TextInput
@@ -94,13 +114,22 @@ export default function EquiposScreen({ navigation }) {
       <FlatList
         data={filtrados}
         keyExtractor={(e) => e.id}
-        renderItem={({ item }) => <FilaEquipo equipo={item} onPress={abrir} />}
+        extraData={favorito}
+        renderItem={({ item }) => (
+          <FilaEquipo
+            equipo={item}
+            esFavorito={favorito?.id === item.id}
+            onPress={abrir}
+            onFavorito={alternarFavorito}
+          />
+        )}
         contentContainerStyle={styles.lista}
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refrescando} onRefresh={() => cargar(true)} />}
         ListHeaderComponent={
           <Text style={styles.contador}>
-            {filtrados.length} {filtrados.length === 1 ? 'equipo' : 'equipos'}
+            {filtrados.length} {filtrados.length === 1 ? 'equipo' : 'equipos'} · Toca ☆ para elegir tu
+            favorito
           </Text>
         }
         ListEmptyComponent={
@@ -137,6 +166,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     ...sombra,
   },
+  filaFavorito: { borderWidth: 2, borderColor: COLORES.amarillo },
   logoFondo: {
     width: 48,
     height: 48,
@@ -148,6 +178,7 @@ const styles = StyleSheet.create({
   logo: { width: 38, height: 38 },
   nombre: { fontSize: 16, fontWeight: 'bold', color: COLORES.texto },
   sub: { fontSize: 13, color: COLORES.gris, marginTop: 2 },
-  flecha: { fontSize: 26, color: '#C5CAD6', marginLeft: 8 },
+  estrella: { fontSize: 26, color: '#C5CAD6' },
+  estrellaActiva: { color: COLORES.amarillo },
   vacio: { textAlign: 'center', color: COLORES.gris, marginTop: 40, fontSize: 15 },
 });

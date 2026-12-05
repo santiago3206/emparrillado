@@ -1,24 +1,36 @@
 {
   "expo": {
-    "name": "emparrillado",
+    "name": "Emparrillado",
     "slug": "emparrillado",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.santiago3206.emparrillado",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Emparrillado usa tu ubicación para mostrarte el estadio NFL más cercano."
+      }
     },
     "android": {
+      "package": "com.santiago3206.emparrillado",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+        "backgroundColor": "#1F4E8C",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      },
+      "permissions": ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"]
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Emparrillado usa tu ubicación para mostrarte el estadio NFL más cercano."
+        }
+      ]
+    ]
   }
 }
