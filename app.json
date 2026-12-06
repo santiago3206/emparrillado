@@ -19,7 +19,12 @@
         "backgroundColor": "#1F4E8C",
         "foregroundImage": "./assets/android-icon-foreground.png"
       },
-      "permissions": ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"]
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -31,6 +36,11 @@
           "locationWhenInUsePermission": "Emparrillado usa tu ubicación para mostrarte el estadio NFL más cercano."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "f8d21ad3-46c5-4fcd-88b5-f21e7c5a8ccf"
+      }
+    }
   }
 }
